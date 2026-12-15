@@ -19,6 +19,9 @@ Convenções:
 - **Efeito no push:** o mesmo SHA enviado a outro branch não se apoia mais num run sem build; só pula a CI se existir um run que compilou e testou.
 - **Verificação:** cinco cenários com a API do GitHub simulada (release só de documentação, release reaproveitando pacotes, pacotes expirados, push sobre run só de documentação, push sobre run com build). A versão antiga falha no primeiro.
 
+### CI: runner do macOS sai do `macos-14`
+- O push da correção acima teve o build do macOS cancelado antes de começar: o GitHub não aceita mais a imagem `macos-14` ("The configuration 'macos-14-arm64-us-default' is not supported"). `macos.yml` e `regress-full.yml` passaram para `macos-15`. O pacote não muda de alvo: usa o SDL3.framework oficial e compila com `-mmacosx-version-min=10.13`.
+
 ## 2026-10-09
 
 ### Release v0.7.0
