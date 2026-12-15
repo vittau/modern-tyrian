@@ -20,7 +20,8 @@ Convenções:
 - **Verificação:** cinco cenários com a API do GitHub simulada (release só de documentação, release reaproveitando pacotes, pacotes expirados, push sobre run só de documentação, push sobre run com build). A versão antiga falha no primeiro.
 
 ### CI: runner do macOS sai do `macos-14`
-- O push da correção acima teve o build do macOS cancelado antes de começar: o GitHub não aceita mais a imagem `macos-14` ("The configuration 'macos-14-arm64-us-default' is not supported"). `macos.yml` e `regress-full.yml` passaram para `macos-15`. O pacote não muda de alvo: usa o SDL3.framework oficial e compila com `-mmacosx-version-min=10.13`.
+- O push da correção acima teve o build do macOS cancelado antes de começar: o GitHub não aceita mais a imagem `macos-14` ("The configuration 'macos-14-arm64-us-default' is not supported"). `macos.yml` e `regress-full.yml` passaram primeiro para `macos-15` (`346eb96`) e, a pedido do usuário, para a imagem mais nova, `macos-26` (a mesma de `macos-latest`). O `macos-15` é a mais antiga das duas imagens suportadas e seria a próxima a sair. O pacote não muda de alvo: usa o SDL3.framework oficial e compila com `-mmacosx-version-min=10.13`.
+- **Fica para depois:** Linux, os jobs de decisão e os de anexar pacotes continuam em `ubuntu-22.04` de propósito (a glibc do binário Linux). O GitHub já tem o Ubuntu 26.04 como `ubuntu-latest`, então o 22.04 deve ser o próximo a sair.
 
 ## 2026-10-09
 
