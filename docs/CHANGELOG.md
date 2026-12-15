@@ -11,6 +11,14 @@ Convenções:
 
 ---
 
+## 2026-12-14
+
+### CI: o job de decisão só confia em runs com build
+- **Correção do `decide.cjs`:** um push só de documentação termina verde com o build pulado, sem testes nem pacotes. O job de decisão contava esse run como "push verde". Agora ele consulta os jobs de cada run verde e só o aceita se algum job além de "CI decision" terminou com sucesso.
+- **Efeito na release:** marcada num SHA só de documentação, ela não falha mais com "no complete unexpired package set". O run sem build é ignorado e a release compila os pacotes. Pacotes expirados de um run com build continuam falhando alto.
+- **Efeito no push:** o mesmo SHA enviado a outro branch não se apoia mais num run sem build; só pula a CI se existir um run que compilou e testou.
+- **Verificação:** cinco cenários com a API do GitHub simulada (release só de documentação, release reaproveitando pacotes, pacotes expirados, push sobre run só de documentação, push sobre run com build). A versão antiga falha no primeiro.
+
 ## 2026-10-09
 
 ### Release v0.7.0

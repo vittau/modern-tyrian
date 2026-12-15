@@ -1,5 +1,8 @@
 // Shared by the three OS workflows; github-script supplies Octokit and context.
 // Fail open for read-only lookup errors: an uncertain result must run the build.
+// The decide job's display name in every workflow (`name: CI decision`).
+const DECISION_JOB = 'CI decision';
+
 module.exports = async ({ github, context, core, workflow, packages }) => {
   const repo = context.repo;
   const output = (build, run = '') => {
@@ -45,8 +48,19 @@ module.exports = async ({ github, context, core, workflow, packages }) => {
       ...repo, workflow_id: workflow, event: 'push', status: 'success',
       head_sha: sha, per_page: 100
     });
-    const successful = runs.filter(run => run.id !== context.runId &&
+    const candidates = runs.filter(run => run.id !== context.runId &&
       run.head_sha === sha && run.event === 'push' && run.conclusion === 'success');
+    // A green run proves nothing unless its build ran: documentation-only and
+    // already-tested pushes finish green with the build skipped (no tests, no
+    // packages). Count only runs where a job other than the decision succeeded.
+    const successful = [];
+    for (const run of candidates) {
+      const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,
+        { ...repo, run_id: run.id, filter: 'latest', per_page: 100 });
+      if (jobs.some(job => job.name !== DECISION_JOB && job.conclusion === 'success')) {
+        successful.push(run);
+      } else core.info(`Ignoring ${run.html_url}: green, but its build was skipped.`);
+    }
     if (context.eventName === 'push') {
       if (successful.length) {
         core.info(`Already tested ${sha}: relying on ${successful[0].html_url}`);
